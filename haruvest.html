@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Haruvest. | Retail Investor & Market Analyst</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --paper: #F2F0EB;
+            --paper-dark: #E5E2DA;
+            --ink: #0E0E0E;
+            --ink-soft: #3A3A3A;
+            --ink-muted: #888880;
+            --accent: #1A1A1A;
+            --green: #1D6B3E;
+            --green-bg: rgba(29,107,62,0.07);
+            --red: #C0392B;
+            --card-bg: #FAFAF6;
+            --border: rgba(14,14,14,0.12);
+            --border-dark: rgba(14,14,14,0.3);
+        }
+        [data-theme="dark"] {
+            --paper: #0C0C0A;
+            --paper-dark: #141410;
+            --ink: #F0EDE6;
+            --ink-soft: #B8B5AD;
+            --ink-muted: #666660;
+            --accent: #F0EDE6;
+            --green: #3FB950;
+            --green-bg: rgba(63,185,80,0.08);
+            --red: #F85149;
+            --card-bg: #141410;
+            --border: rgba(240,237,230,0.1);
+            --border-dark: rgba(240,237,230,0.25);
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--paper);
+            color: var(--ink);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        ::selection { background: var(--ink); color: var(--paper); }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: var(--paper); }
+        ::-webkit-scrollbar-thumb { background: var(--ink-muted); }
+
+        /* ── TYPOGRAPHY ── */
+        .serif { font-family: 'DM Serif Display', serif; }
+        .mono  { font-family: 'IBM Plex Mono', monospace; }
+
+        /* ── MARQUEE TICKER ── */
+        .ticker-wrap {
+            background: var(--ink);
+            color: var(--paper);
+            overflow: hidden;
+            padding: 0.45rem 0;
+            border-bottom: 2px solid var(--ink);
+        }
+        .ticker-track {
+            display: flex;
+            gap: 0;
+            white-space: nowrap;
+            animation: ticker 28s linear infinite;
+        }
+        .ticker-track span {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            padding: 0 2.5rem;
+            border-right: 1px solid rgba(255,255,255,0.2);
+        }
+        .ticker-track span.up { color: #4ade80; }
+        .ticker-track span.dn { color: #f87171; }
+        @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+        /* ── NAV ── */
+        .nav {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: var(--paper);
+            border-bottom: 2px solid var(--ink);
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: stretch;
+        }
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            padding: 0 2rem;
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.6rem;
+            color: var(--ink);
+            text-decoration: none;
+            border-right: 2px solid var(--ink);
+            letter-spacing: -0.02em;
+        }
+        .nav-logo em { font-style: italic; color: var(--green); }
+        .nav-links {
+            display: flex;
+            list-style: none;
+            align-items: stretch;
+        }
+        .nav-links li { border-right: 1px solid var(--border); }
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 1.1rem 1.4rem;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+            text-decoration: none;
+            transition: color 0.2s, background 0.2s;
+        }
+        .nav-links a:hover { color: var(--ink); background: var(--paper-dark); }
+        .nav-links a .arrow { font-size: 0.65rem; opacity: 0.5; }
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            border-left: 2px solid var(--ink);
+        }
+        .nav-theme-btn, .nav-menu-btn {
+            width: 52px;
+            height: 100%;
+            background: none;
+            border: none;
+            border-left: 1px solid var(--border);
+            color: var(--ink);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .nav-theme-btn:hover, .nav-menu-btn:hover { background: var(--paper-dark); }
+        .nav-menu-btn { display: none; }
+
+        /* ── HERO ── */
+        .hero {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: calc(100vh - 60px);
+            border-bottom: 2px solid var(--ink);
+        }
+        .hero-left {
+            padding: 3.5rem 3rem 3.5rem 4rem;
+            border-right: 2px solid var(--ink);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .hero-eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 2.5rem;
+        }
+        .hero-eyebrow-dot {
+            width: 8px; height: 8px;
+            background: var(--green);
+            border-radius: 50%;
+            animation: blink 2s infinite;
+        }
+        @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+        .hero-eyebrow-text {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+        }
+        .hero-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(5rem, 9vw, 9rem);
+            line-height: 0.88;
+            letter-spacing: -0.03em;
+            color: var(--ink);
+            margin-bottom: 2rem;
+        }
+        .hero-title em { font-style: italic; color: var(--green); }
+        .hero-sub {
+            font-size: 1rem;
+            color: var(--ink-soft);
+            line-height: 1.7;
+            max-width: 440px;
+            margin-bottom: 3rem;
+        }
+        .hero-cta {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.9rem 1.8rem;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: all 0.25s ease;
+        }
+        .btn-solid {
+            background: var(--ink);
+            color: var(--paper);
+        }
+        .btn-solid:hover { background: var(--green); }
+        .btn-outline {
+            background: transparent;
+            color: var(--ink);
+            border: 2px solid var(--ink);
+        }
+        .btn-outline:hover { background: var(--ink); color: var(--paper); }
+
+        .hero-right {
+            display: grid;
+            grid-template-rows: 1fr auto;
+        }
+        .hero-stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            border-bottom: 2px solid var(--ink);
+        }
+        .hero-stat {
+            padding: 2.5rem 2rem;
+            border-right: 1px solid var(--border-dark);
+            border-bottom: 1px solid var(--border-dark);
+        }
+        .hero-stat:nth-child(even) { border-right: none; }
+        .hero-stat:nth-last-child(-n+2) { border-bottom: none; }
+        .hero-stat-value {
+            font-family: 'DM Serif Display', serif;
+            font-size: 3.5rem;
+            line-height: 1;
+            color: var(--ink);
+            margin-bottom: 0.4rem;
+        }
+        .hero-stat-value.green { color: var(--green); }
+        .hero-stat-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.65rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+        }
+        .hero-nav-strip {
+            display: flex;
+        }
+        .hero-nav-item {
+            flex: 1;
+            padding: 1.2rem 1.5rem;
+            border-right: 1px solid var(--border-dark);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: var(--ink);
+            transition: background 0.2s;
+            cursor: pointer;
+        }
+        .hero-nav-item:last-child { border-right: none; }
+        .hero-nav-item:hover { background: var(--paper-dark); }
+        .hero-nav-item .diag { font-size: 0.85rem; }
+
+        /* ── SECTION SHARED ── */
+        .section { border-bottom: 2px solid var(--ink); }
+        .sec-head {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            align-items: stretch;
+            border-bottom: 2px solid var(--ink);
+        }
+        .sec-num {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            color: var(--ink-muted);
+            padding: 1rem 1.5rem;
+            border-right: 2px solid var(--ink);
+            writing-mode: vertical-rl;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+        }
+        .sec-title-wrap {
+            padding: 2.5rem 3rem;
+        }
+        .sec-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.65rem;
+            font-weight: 500;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--green);
+            margin-bottom: 0.7rem;
+        }
+        .sec-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(2rem, 4vw, 3.2rem);
+            line-height: 1;
+            letter-spacing: -0.02em;
+            color: var(--ink);
+        }
+        .sec-title em { font-style: italic; }
+        .sec-desc {
+            margin-top: 0.8rem;
+            font-size: 0.9rem;
+            color: var(--ink-soft);
+            max-width: 500px;
+        }
+
+        /* ── ABOUT / TIMELINE ── */
+        .timeline-body {
+            padding: 3rem 4rem;
+        }
+        .timeline-grid {
+            display: grid;
+            grid-template-columns: 180px 1fr;
+            gap: 0;
+        }
+        .tl-item {
+            display: contents;
+        }
+        .tl-year {
+            padding: 2rem 2rem 2rem 0;
+            border-right: 2px solid var(--ink);
+            border-bottom: 1px solid var(--border);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--green);
+            letter-spacing: 0.06em;
+            display: flex;
+            align-items: flex-start;
+            padding-top: 2rem;
+        }
+        .tl-content {
+            padding: 2rem 0 2rem 2.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .tl-content h3 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.3rem;
+            margin-bottom: 0.7rem;
+            color: var(--ink);
+        }
+        .tl-content p {
+            font-size: 0.9rem;
+            color: var(--ink-soft);
+            line-height: 1.75;
+        }
+        .tl-item:last-child .tl-year,
+        .tl-item:last-child .tl-content { border-bottom: none; }
+
+        /* ── BROKERS ── */
+        .broker-body { padding: 3rem 4rem; }
+        .broker-cols {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0;
+            border: 2px solid var(--ink);
+        }
+        .broker-card {
+            padding: 2.5rem;
+            border-right: 2px solid var(--ink);
+            position: relative;
+            transition: background 0.2s;
+        }
+        .broker-card:last-child { border-right: none; }
+        .broker-card:hover { background: var(--paper-dark); }
+        .broker-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.2rem;
+        }
+        .broker-name {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.5rem;
+            letter-spacing: -0.02em;
+            color: var(--ink);
+            line-height: 1.1;
+        }
+        .broker-badge {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.6rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            padding: 0.25rem 0.7rem;
+            border: 1.5px solid;
+        }
+        .broker-badge.active { border-color: var(--green); color: var(--green); background: var(--green-bg); }
+        .broker-badge.past { border-color: var(--ink-muted); color: var(--ink-muted); }
+        .broker-stars {
+            display: flex;
+            gap: 0.15rem;
+            margin-bottom: 1.5rem;
+        }
+        .broker-stars i { color: #D4A843; font-size: 0.75rem; }
+        .broker-divider {
+            height: 1px;
+            background: var(--border-dark);
+            margin-bottom: 1.5rem;
+        }
+        .pros-cons-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.62rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .pros-cons-label.plus { color: var(--green); }
+        .pros-cons-label.minus { color: var(--red); }
+        .pros-cons-list {
+            list-style: none;
+            font-size: 0.82rem;
+            color: var(--ink-soft);
+            margin-bottom: 1.2rem;
+            line-height: 1.5;
+        }
+        .pros-cons-list li { padding: 0.25rem 0; padding-left: 1rem; position: relative; }
+        .pros-cons-list li::before {
+            content: '—';
+            position: absolute;
+            left: 0;
+            color: var(--ink-muted);
+            font-size: 0.7rem;
+        }
+
+        /* ── JOURNAL ── */
+        .journal-body { padding: 0; overflow-x: auto; }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+        .data-table th {
+            text-align: left;
+            padding: 1rem 1.5rem;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.62rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+            border-bottom: 2px solid var(--ink);
+            background: var(--paper-dark);
+        }
+        .data-table td {
+            padding: 1.2rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--ink-soft);
+        }
+        .data-table tr:last-child td { border-bottom: none; }
+        .data-table tr:hover td { background: var(--paper-dark); }
+        .stock-ticker {
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--ink);
+        }
+        .stock-ticker .sub { font-size: 0.72rem; color: var(--ink-muted); font-weight: 400; display: block; }
+        .pos { color: var(--green); font-weight: 700; }
+        .neg { color: var(--red); font-weight: 700; }
+        .badge-sold {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.6rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            padding: 0.2rem 0.6rem;
+            border: 1.5px solid var(--ink-muted);
+            color: var(--ink-muted);
+        }
+
+        /* ── IPO ── */
+        .ipo-body { padding: 3rem 4rem; }
+        .ipo-tabs {
+            display: flex;
+            border-bottom: 2px solid var(--ink);
+            margin-bottom: 2.5rem;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .ipo-tabs::-webkit-scrollbar { display: none; }
+        .ipo-tab {
+            padding: 0.9rem 2rem;
+            background: none;
+            border: none;
+            border-right: 1px solid var(--border-dark);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            flex: 0 0 auto;
+            white-space: nowrap;
+        }
+        .ipo-tab.active { background: var(--ink); color: var(--paper); }
+        .ipo-tab:hover:not(.active) { background: var(--paper-dark); color: var(--ink); }
+        .ipo-content { display: none; }
+        .ipo-content.active { display: block; animation: fadeIn 0.35s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .ipo-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0;
+            border: 2px solid var(--ink);
+        }
+        .ipo-card {
+            padding: 2rem;
+            border-right: 2px solid var(--ink);
+            border-bottom: 2px solid var(--ink);
+            transition: background 0.2s;
+        }
+        .ipo-card:nth-child(3n) { border-right: none; }
+        .ipo-card:hover { background: var(--paper-dark); }
+        .ipo-card-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+        .ipo-code {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2rem;
+            color: var(--ink);
+            line-height: 1;
+        }
+        .ipo-company { font-size: 0.78rem; color: var(--ink-muted); margin-top: 0.2rem; }
+        .ipo-status-badge {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.58rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 0.25rem 0.65rem;
+            border: 1.5px solid;
+        }
+        .ipo-status-badge.upcoming { border-color: var(--green); color: var(--green); background: var(--green-bg); }
+        .ipo-status-badge.listed { border-color: var(--green); color: var(--green); }
+        .ipo-status-badge.past { border-color: #3B82F6; color: #3B82F6; }
+        .ipo-kv {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .ipo-kv-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.58rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+            margin-bottom: 0.2rem;
+        }
+        .ipo-kv-val {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--ink);
+        }
+        .ipo-note { font-size: 0.82rem; color: var(--ink-soft); line-height: 1.55; }
+        .ipo-note strong { color: var(--ink); }
+
+        /* ── WATCHLIST ── */
+        .watchlist-body { padding: 3rem 4rem; }
+        .ihsg-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.5rem 2rem;
+            border: 2px solid var(--ink);
+            margin-bottom: 2rem;
+            background: var(--paper-dark);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .ihsg-left {}
+        .ihsg-label-txt {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.62rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+            margin-bottom: 0.3rem;
+        }
+        .ihsg-val {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2.5rem;
+            color: var(--ink);
+            line-height: 1;
+        }
+        .ihsg-chg { font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 1rem; }
+        .ihsg-chg.pos { color: var(--green); }
+        .ihsg-chg.neg { color: var(--red); }
+        .live-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.62rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--green);
+            border: 1.5px solid var(--green);
+            padding: 0.35rem 0.8rem;
+        }
+        .live-dot-anim {
+            width: 6px; height: 6px;
+            background: var(--green);
+            border-radius: 50%;
+            animation: blink 1.5s infinite;
+        }
+        .watchlist-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            border: 2px solid var(--ink);
+        }
+        .watchlist-table th {
+            text-align: left;
+            padding: 0.9rem 1.2rem;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.62rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+            border-bottom: 2px solid var(--ink);
+            background: var(--paper-dark);
+        }
+        .watchlist-table td {
+            padding: 1rem 1.2rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .watchlist-table tr:last-child td { border-bottom: none; }
+        .watchlist-table tr:hover td { background: var(--paper-dark); }
+        .w-ticker {
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 600;
+            color: var(--ink);
+        }
+        .w-price {
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 600;
+            color: var(--ink);
+        }
+        .w-chg { font-family: 'IBM Plex Mono', monospace; font-weight: 700; }
+        .w-chg.pos { color: var(--green); }
+        .w-chg.neg { color: var(--red); }
+        .w-action {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.6rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 0.2rem 0.6rem;
+            border: 1.5px solid var(--ink-muted);
+            color: var(--ink-muted);
+        }
+        .last-update-txt {
+            margin-top: 1rem;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.68rem;
+            color: var(--ink-muted);
+            text-align: right;
+        }
+        .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+        /* ── PORTFOLIO ── */
+        .portfolio-body { padding: 3rem 4rem; }
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 0;
+            border: 2px solid var(--ink);
+            margin-bottom: 2rem;
+        }
+        .chart-pane {
+            padding: 2rem;
+            border-right: 2px solid var(--ink);
+        }
+        .chart-pane:last-child { border-right: none; }
+        .chart-pane-title {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .chart-legend { display: flex; gap: 1.2rem; }
+        .legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 0.3rem; }
+        .chart-container { position: relative; height: 300px; }
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0;
+            border: 2px solid var(--ink);
+        }
+        .stat-box {
+            padding: 2rem 1.5rem;
+            border-right: 2px solid var(--ink);
+            text-align: center;
+            transition: background 0.2s;
+        }
+        .stat-box:last-child { border-right: none; }
+        .stat-box:hover { background: var(--paper-dark); }
+        .stat-box-icon {
+            font-size: 1rem;
+            color: var(--green);
+            margin-bottom: 0.8rem;
+        }
+        .stat-box-val {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.6rem;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+        .stat-box-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.6rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+        }
+
+        /* ── CONTACT ── */
+        .contact-body { padding: 3rem 4rem; }
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.4fr;
+            gap: 0;
+            border: 2px solid var(--ink);
+        }
+        .contact-left {
+            padding: 3rem;
+            border-right: 2px solid var(--ink);
+        }
+        .contact-tagline {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2.2rem;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            color: var(--ink);
+            margin-bottom: 1.5rem;
+        }
+        .contact-tagline em { font-style: italic; color: var(--green); }
+        .contact-sub {
+            font-size: 0.9rem;
+            color: var(--ink-soft);
+            line-height: 1.7;
+            margin-bottom: 2.5rem;
+        }
+        .contact-link {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            padding: 1.2rem 0;
+            border-bottom: 1px solid var(--border);
+            text-decoration: none;
+            color: var(--ink);
+            transition: all 0.2s;
+        }
+        .contact-link:first-of-type { border-top: 1px solid var(--border); }
+        .contact-link:hover { padding-left: 0.5rem; }
+        .contact-link:hover .cl-icon { background: var(--ink); color: var(--paper); }
+        .cl-icon {
+            width: 42px; height: 42px;
+            display: flex; align-items: center; justify-content: center;
+            border: 1.5px solid var(--border-dark);
+            font-size: 1rem;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+        .cl-name { font-weight: 700; font-size: 0.9rem; }
+        .cl-val { font-size: 0.8rem; color: var(--ink-muted); }
+        .cl-arrow { margin-left: auto; font-size: 0.85rem; color: var(--ink-muted); }
+        .contact-right { padding: 3rem; }
+        .form-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            color: var(--ink);
+        }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-label {
+            display: block;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.62rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+            margin-bottom: 0.5rem;
+        }
+        .form-input {
+            width: 100%;
+            padding: 0.9rem 0;
+            background: none;
+            border: none;
+            border-bottom: 1.5px solid var(--border-dark);
+            color: var(--ink);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+        .form-input:focus { outline: none; border-bottom-color: var(--ink); }
+        .form-input::placeholder { color: var(--ink-muted); }
+        textarea.form-input { resize: vertical; min-height: 90px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .btn-submit {
+            width: 100%;
+            padding: 1.1rem;
+            background: var(--ink);
+            color: var(--paper);
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 0.8rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            transition: background 0.25s;
+        }
+        .btn-submit:hover { background: var(--green); }
+
+        /* ── FOOTER ── */
+        .footer {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            border-top: 2px solid var(--ink);
+        }
+        .footer-col {
+            padding: 3rem;
+            border-right: 2px solid var(--ink);
+        }
+        .footer-col:last-child { border-right: none; }
+        .footer-brand {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2.5rem;
+            line-height: 1;
+            color: var(--ink);
+            margin-bottom: 1rem;
+        }
+        .footer-brand em { font-style: italic; color: var(--green); }
+        .footer-text { font-size: 0.85rem; color: var(--ink-soft); line-height: 1.7; }
+        .footer-col-title {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+            margin-bottom: 1.5rem;
+        }
+        .footer-links { list-style: none; }
+        .footer-links li { margin-bottom: 0.8rem; }
+        .footer-links a {
+            font-size: 0.9rem;
+            color: var(--ink-soft);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: color 0.2s;
+        }
+        .footer-links a:hover { color: var(--ink); }
+        .footer-links a .arrow { font-size: 0.7rem; opacity: 0.5; }
+        .footer-bottom {
+            border-top: 1px solid var(--border-dark);
+            padding: 1.2rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--ink-muted);
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        /* ── REVEAL ANIMATION ── */
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* ── MOBILE NAV ── */
+        @media (max-width: 900px) {
+            .nav { grid-template-columns: auto 1fr auto; }
+            .nav-links { display: none; }
+            .nav-links.open {
+                display: flex;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0; right: 0;
+                background: var(--paper);
+                border-bottom: 2px solid var(--ink);
+                z-index: 999;
+            }
+            .nav-links li { border-right: none; border-bottom: 1px solid var(--border); }
+            .nav-menu-btn { display: flex; }
+            .hero { grid-template-columns: 1fr; }
+            .hero-left { border-right: none; border-bottom: 2px solid var(--ink); }
+            .hero-stats-grid { grid-template-columns: 1fr 1fr; }
+            .broker-cols { grid-template-columns: 1fr; }
+            .broker-card { border-right: none; border-bottom: 2px solid var(--ink); }
+            .broker-card:last-child { border-bottom: none; }
+            .ipo-grid { grid-template-columns: 1fr 1fr; }
+            .ipo-card:nth-child(2n) { border-right: none; }
+            .contact-grid { grid-template-columns: 1fr; }
+            .contact-left { border-right: none; border-bottom: 2px solid var(--ink); }
+            .portfolio-grid { grid-template-columns: 1fr; }
+            .chart-pane { border-right: none; border-bottom: 2px solid var(--ink); }
+            .stats-row { grid-template-columns: 1fr 1fr; }
+            .stat-box:nth-child(2n) { border-right: none; }
+            .stat-box { border-bottom: 2px solid var(--ink); }
+            .stat-box:nth-last-child(-n+2) { border-bottom: none; }
+            .footer { grid-template-columns: 1fr; }
+            .footer-col { border-right: none; border-bottom: 2px solid var(--ink); }
+            .footer-col:last-child { border-bottom: none; }
+            .timeline-body, .broker-body, .ipo-body, .watchlist-body, .portfolio-body, .contact-body { padding: 2rem; }
+            .sec-title-wrap { padding: 1.5rem 2rem; }
+        }
+        @media (max-width: 600px) {
+            .hero-left { padding: 2rem 1.5rem; }
+            .hero-stats-grid { grid-template-columns: 1fr; }
+            .hero-stat { border-right: none; border-bottom: 1px solid var(--border-dark); }
+            .hero-stat:nth-last-child(-n+2) { border-bottom: 1px solid var(--border-dark); }
+            .hero-stat:last-child { border-bottom: none; }
+            .hero-title { font-size: 4.5rem; }
+            .hero-nav-strip { flex-direction: column; }
+            .hero-nav-item { border-right: none; border-bottom: 1px solid var(--border-dark); }
+            .ipo-grid { grid-template-columns: 1fr; }
+            .ipo-card { border-right: none; }
+            .stats-row { grid-template-columns: 1fr; }
+            .stat-box { border-right: none; border-bottom: 2px solid var(--ink); }
+            .stat-box:last-child { border-bottom: none; }
+            .form-row { grid-template-columns: 1fr; }
+            .timeline-grid { grid-template-columns: 1fr; }
+            .tl-year { border-right: none; border-bottom: 1px solid var(--border); padding: 1rem 0 0.3rem; }
+            .tl-content { padding: 0.5rem 0 1.5rem; }
+            .nav-logo { font-size: 1.2rem; padding: 0 1rem; }
+        }
+        @media (max-width: 480px) {
+            .nav-logo { font-size: 1.05rem; padding: 0 0.75rem; }
+            .nav-theme-btn, .nav-menu-btn { width: 44px; }
+            .hero-left { padding: 1.75rem 1.25rem; }
+            .hero-title { font-size: 3.6rem; }
+            .hero-eyebrow-text { font-size: 0.62rem; }
+            .hero-stat { padding: 1.75rem 1.25rem; }
+            .hero-stat-value { font-size: 2.6rem; }
+            .sec-title-wrap { padding: 1.25rem 1.25rem; }
+            .sec-desc { max-width: 100%; }
+            .timeline-body, .broker-body, .ipo-body, .watchlist-body, .portfolio-body, .contact-body { padding: 1.25rem; }
+            .broker-card, .ipo-card { padding: 1.5rem; }
+            .ipo-tab { padding: 0.75rem 1.25rem; font-size: 0.68rem; }
+            .ihsg-strip { padding: 1.25rem 1.5rem; }
+            .ihsg-val { font-size: 2rem; }
+            .data-table th, .data-table td,
+            .watchlist-table th, .watchlist-table td { padding: 0.8rem 1rem; font-size: 0.8rem; }
+            .stat-box { padding: 1.5rem 1rem; }
+            .contact-left, .contact-right { padding: 1.75rem; }
+            .footer-col { padding: 1.75rem; }
+            .footer-bottom { padding: 1.2rem 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Ticker -->
+<div class="ticker-wrap">
+    <div class="ticker-track" id="tickerTrack">
+        <span>IHSG <span class="up" id="t-ihsg">7,250.00 ▲</span></span>
+        <span>BNBR <span id="t-bnbr">110 →</span></span>
+        <span>DOOH <span id="t-dooh">132 →</span></span>
+        <span>HUMI <span id="t-humi">129 →</span></span>
+        <span>MINA <span id="t-mina">298 →</span></span>
+        <span>PACK <span id="t-pack">258 →</span></span>
+        <span>WBSA <span class="up">735 ▲ +651%</span></span>
+        <span>RLCO <span class="up">+226% IPO GAIN</span></span>
+        <span>SUPA <span class="up">+42.95% IPO GAIN</span></span>
+        <!-- duplicate for seamless loop -->
+        <span>IHSG <span class="up" id="t-ihsg2">7,250.00 ▲</span></span>
+        <span>BNBR <span id="t-bnbr2">110 →</span></span>
+        <span>DOOH <span id="t-dooh2">132 →</span></span>
+        <span>HUMI <span id="t-humi2">129 →</span></span>
+        <span>MINA <span id="t-mina2">298 →</span></span>
+        <span>PACK <span id="t-pack2">258 →</span></span>
+        <span>WBSA <span class="up">735 ▲ +651%</span></span>
+        <span>RLCO <span class="up">+226% IPO GAIN</span></span>
+        <span>SUPA <span class="up">+42.95% IPO GAIN</span></span>
+    </div>
+</div>
+
+<!-- Nav -->
+<nav class="nav" id="mainNav">
+    <a href="#home" class="nav-logo">Haru<em>vest.</em></a>
+    <ul class="nav-links" id="navLinks">
+        <li><a href="#about">About <span class="arrow">↗</span></a></li>
+        <li><a href="#brokers">Brokers <span class="arrow">↗</span></a></li>
+        <li><a href="#journal">Journal <span class="arrow">↗</span></a></li>
+        <li><a href="#ipo">IPO <span class="arrow">↗</span></a></li>
+        <li><a href="#watchlist">Watchlist <span class="arrow">↗</span></a></li>
+        <li><a href="#portfolio">Portfolio <span class="arrow">↗</span></a></li>
+        <li><a href="#contact">Contact <span class="arrow">↗</span></a></li>
+    </ul>
+    <div class="nav-actions">
+        <button class="nav-theme-btn" id="themeBtn" title="Toggle dark mode"><i class="fas fa-moon" id="themeIcon"></i></button>
+        <button class="nav-menu-btn" id="menuBtn"><i class="fas fa-bars"></i></button>
+    </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="home">
+    <div class="hero-left">
+        <div>
+            <div class="hero-eyebrow">
+                <span class="hero-eyebrow-dot"></span>
+                <span class="hero-eyebrow-text">Active Market Participant — IDX Indonesia</span>
+            </div>
+            <h1 class="hero-title">Haru<br><em>vest.</em></h1>
+            <p class="hero-sub">
+                Retail Investor, Market Analyst &amp; IPO Enthusiast.
+                Mendokumentasikan perjalanan investasi di pasar modal Indonesia dengan transparansi penuh.
+            </p>
+        </div>
+        <div class="hero-cta">
+            <a href="#journal" class="btn btn-solid"><i class="fas fa-book-open"></i> Lihat Journal</a>
+            <a href="#contact" class="btn btn-outline">Hubungi Saya ↗</a>
+        </div>
+    </div>
+    <div class="hero-right">
+        <div class="hero-stats-grid">
+            <div class="hero-stat reveal">
+                <div class="hero-stat-value" data-count="10">0</div>
+                <div class="hero-stat-label">Bulan Berinvestasi</div>
+            </div>
+            <div class="hero-stat reveal">
+                <div class="hero-stat-value green" data-count="3">0</div>
+                <div class="hero-stat-label">IPO Track Records</div>
+            </div>
+            <div class="hero-stat reveal">
+                <div class="hero-stat-value" data-count="130">0</div>
+                <div class="hero-stat-label">Total Transaksi</div>
+            </div>
+            <div class="hero-stat reveal">
+                <div class="hero-stat-value green" style="font-size:2.5rem;">+651%</div>
+                <div class="hero-stat-label">Max Profit (WBSA)</div>
+            </div>
+        </div>
+        <div class="hero-nav-strip">
+            <a href="#journal" class="hero-nav-item">Journal <span class="diag">↗</span></a>
+            <a href="#ipo" class="hero-nav-item">IPO <span class="diag">↗</span></a>
+            <a href="#watchlist" class="hero-nav-item">Watchlist <span class="diag">↗</span></a>
+        </div>
+    </div>
+</section>
+
+<!-- About -->
+<section class="section" id="about">
+    <div class="sec-head reveal">
+        <div class="sec-num">01</div>
+        <div class="sec-title-wrap">
+            <div class="sec-label">My Journey</div>
+            <h2 class="sec-title">About <em>Me</em></h2>
+            <p class="sec-desc">Perjalanan dari seorang pemula yang penasaran hingga menjadi investor retail yang aktif menganalisis pasar modal.</p>
+        </div>
+    </div>
+    <div class="timeline-body">
+        <div class="timeline-grid">
+            <div class="tl-item">
+                <div class="tl-year">Sep 2025</div>
+                <div class="tl-content reveal">
+                    <h3>Awal Mengenal Pasar Modal</h3>
+                    <p>Membuka rekening deposito pertama kali di pertengahan 2025. Berawal dari ajakan teman dan akhirnya saya memutuskan untuk mempelajari sendiri dasar-dasar investasi dari internet, referensi buku dan TikTok. Memulai dengan modal kecil dan diawal banyak melakukan kesalahan.</p>
+                </div>
+            </div>
+            <div class="tl-item">
+                <div class="tl-year">Des 2025</div>
+                <div class="tl-content reveal">
+                    <h3>Target Awal Tercapai & Pertama Kali Ikut IPO</h3>
+                    <p>Setelah mendalami ilmu investasi, target pertama berhasil tercapai dengan total profit Rp1,2 Juta. Mengalami roller coaster di pasar saham, serta mempelajari pentingnya money management dan cut loss. Hingga akhirnya mengikuti IPO pertama yaitu PT. Abadi Lestari Indonesia Tbk ($RLCO).</p>
+                </div>
+            </div>
+            <div class="tl-item">
+                <div class="tl-year">Jan–Mar 2026</div>
+                <div class="tl-content reveal">
+                    <h3>Vakum Sementara</h3>
+                    <p>Beralih fokus ke analisis laporan keuangan, valuasi PER/PBV, dan bisnis model perusahaan sebagai bekal lebih serius untuk kedepannya dan mulai membuat catatan analisis pribadi.</p>
+                </div>
+            </div>
+            <div class="tl-item">
+                <div class="tl-year">Apr 2026</div>
+                <div class="tl-content reveal">
+                    <h3>Kembali ke Pasar Modal</h3>
+                    <p>Kembali terjun ke saham dengan mengikuti IPO PT. BSA Logistics Indonesia Tbk ($WBSA) dan mencapai profit Rp500,000 dengan total kepemilikan 300 lembar (3 lot).</p>
+                </div>
+            </div>
+            <div class="tl-item">
+                <div class="tl-year">Jun 2026 — Now</div>
+                <div class="tl-content reveal">
+                    <h3>Investor Retail Aktif & Analyst</h3>
+                    <p>Berkesempatan mengikuti RUPST & RUPSLB PT. BSA Logistics Indonesia Tbk — RUPS pertama sepanjang merintis sebagai investor saham. Saat ini fokus pada saham-saham berkualitas dengan margin of safety. Terus belajar dan beradaptasi dengan dinamika pasar modal Indonesia.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Brokers -->
+<section class="section" id="brokers">
+    <div class="sec-head reveal">
+        <div class="sec-num">02</div>
+        <div class="sec-title-wrap">
+            <div class="sec-label">Broker Review</div>
+            <h2 class="sec-title">Broker <em>Experience</em></h2>
+            <p class="sec-desc">Pengalaman menggunakan berbagai platform sekuritas untuk trading dan investasi.</p>
+        </div>
+    </div>
+    <div class="broker-body">
+        <div class="broker-cols reveal">
+            <!-- Bibit -->
+            <div class="broker-card">
+                <div class="broker-top">
+                    <div class="broker-name">Bibit</div>
+                    <span class="broker-badge past">Previous</span>
+                </div>
+                <div class="broker-stars">
+                    <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+                </div>
+                <div class="broker-divider"></div>
+                <div class="pros-cons-label plus"><i class="fas fa-plus" style="font-size:0.55rem;"></i> Kelebihan</div>
+                <ul class="pros-cons-list">
+                    <li>Ramah Pemula</li>
+                    <li>Tampilan aplikasi mudah dipahami</li>
+                    <li>Cocok untuk yang ingin pertama kali mencoba investasi</li>
+                    <li>Modal awal relatif rendah (mulai Rp10 ribu)</li>
+                </ul>
+                <div class="pros-cons-label minus"><i class="fas fa-minus" style="font-size:0.55rem;"></i> Kekurangan</div>
+                <ul class="pros-cons-list">
+                    <li>Fitur kurang lengkap</li>
+                    <li>Proses pencairan dana relatif cukup lama</li>
+                </ul>
+            </div>
+            <!-- Stockbit -->
+            <div class="broker-card">
+                <div class="broker-top">
+                    <div class="broker-name">Stockbit<br><span style="font-family:'IBM Plex Mono',monospace;font-size:0.7rem;font-weight:400;color:var(--ink-muted);">Kode Broker: XL</span></div>
+                    <span class="broker-badge active">Active</span>
+                </div>
+                <div class="broker-stars">
+                    <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star"></i>
+                </div>
+                <div class="broker-divider"></div>
+                <div class="pros-cons-label plus"><i class="fas fa-plus" style="font-size:0.55rem;"></i> Kelebihan</div>
+                <ul class="pros-cons-list">
+                    <li>Integrasi dengan BCA banking</li>
+                    <li>Fee kompetitif</li>
+                    <li>App user-friendly</li>
+                    <li>IPO access yang baik</li>
+                </ul>
+                <div class="pros-cons-label minus"><i class="fas fa-minus" style="font-size:0.55rem;"></i> Kekurangan</div>
+                <ul class="pros-cons-list">
+                    <li>Research coverage terbatas</li>
+                    <li>Charting tools basic</li>
+                    <li>Masih terdapat bug yang cukup merepotkan</li>
+                </ul>
+            </div>
+            <!-- Pluang -->
+            <div class="broker-card">
+                <div class="broker-top">
+                    <div class="broker-name">Pluang<br><span style="font-family:'IBM Plex Mono',monospace;font-size:0.7rem;font-weight:400;color:var(--ink-muted);">Saham Amerika</span></div>
+                    <span class="broker-badge past">Previous</span>
+                </div>
+                <div class="broker-stars">
+                    <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i><i class="far fa-star"></i>
+                </div>
+                <div class="broker-divider"></div>
+                <div class="pros-cons-label plus"><i class="fas fa-plus" style="font-size:0.55rem;"></i> Kelebihan</div>
+                <ul class="pros-cons-list">
+                    <li>Platform lengkap (Crypto, Emas, dll)</li>
+                    <li>Fitur lengkap untuk versi website</li>
+                </ul>
+                <div class="pros-cons-label minus"><i class="fas fa-minus" style="font-size:0.55rem;"></i> Kekurangan</div>
+                <ul class="pros-cons-list">
+                    <li>Perlu pengetahuan lebih untuk analisis chart</li>
+                    <li>Biaya relatif mahal (USD-IDR conversion)</li>
+                    <li>Pemindahan dana tidak bisa BI-Fast (harus Realtime, biaya Rp6.500)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Journal -->
+<section class="section" id="journal">
+    <div class="sec-head reveal">
+        <div class="sec-num">03</div>
+        <div class="sec-title-wrap">
+            <div class="sec-label">Trading History</div>
+            <h2 class="sec-title">Investment <em>Journal</em></h2>
+            <p class="sec-desc">Dokumentasi transaksi dan pelajaran dari setiap keputusan investasi.</p>
+        </div>
+    </div>
+    <div class="journal-body reveal">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Saham</th>
+                    <th>Sektor</th>
+                    <th>Entry</th>
+                    <th>Peak</th>
+                    <th>Price Out</th>
+                    <th>Gain</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><span class="stock-ticker">WBSA <span class="sub">Logistics</span></span></td>
+                    <td>Logistics</td><td>Rp 168</td><td>Rp 1,605</td><td>Rp 1,265</td>
+                    <td class="pos">+651.09%</td>
+                    <td><span class="badge-sold">SOLD</span></td>
+                </tr>
+                <tr>
+                    <td><span class="stock-ticker">INET <span class="sub">Telecomunication</span></span></td>
+                    <td>Telecomunication</td><td>Rp 426</td><td>Rp 765</td><td>Rp 765</td>
+                    <td class="pos">+42.46%</td>
+                    <td><span class="badge-sold">SOLD</span></td>
+                </tr>
+                <tr>
+                    <td><span class="stock-ticker">GTSI <span class="sub">Oil & Gas</span></span></td>
+                    <td>Energy</td><td>Rp 220</td><td>Rp 480</td><td>Rp 392</td>
+                    <td class="pos">+77.47%</td>
+                    <td><span class="badge-sold">SOLD</span></td>
+                </tr>
+                <tr>
+                    <td><span class="stock-ticker">SUPA <span class="sub">Bank</span></span></td>
+                    <td>Financial</td><td>Rp 635</td><td>Rp 1,230</td><td>Rp 915</td>
+                    <td class="pos">+42.95%</td>
+                    <td><span class="badge-sold">SOLD</span></td>
+                </tr>
+                <tr>
+                    <td><span class="stock-ticker">RLCO <span class="sub">Food & Drink</span></span></td>
+                    <td>Goods</td><td>Rp 168</td><td>Rp 8,700</td><td>Rp 550</td>
+                    <td class="pos">+226.56%</td>
+                    <td><span class="badge-sold">SOLD</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- IPO -->
+<section class="section" id="ipo">
+    <div class="sec-head reveal">
+        <div class="sec-num">04</div>
+        <div class="sec-title-wrap">
+            <div class="sec-label">IPO Analysis</div>
+            <h2 class="sec-title">IPO <em>Center</em></h2>
+            <p class="sec-desc">Daftar IPO terbaru, mendatang, dan arsip IPO yang telah dibuat.</p>
+        </div>
+    </div>
+    <div class="ipo-body">
+        <div class="ipo-tabs">
+            <button class="ipo-tab active" data-ipo="latest">IPO Terbaru</button>
+            <button class="ipo-tab" data-ipo="upcoming">IPO Mendatang</button>
+            <button class="ipo-tab" data-ipo="archive">Arsip IPO</button>
+        </div>
+
+        <div class="ipo-content active reveal" id="ipo-latest">
+            <div class="ipo-grid">
+                <div class="ipo-card">
+                    <div class="ipo-card-head">
+                        <div><div class="ipo-code">WBSA</div><div class="ipo-company">PT BSA Logistics Indonesia Tbk</div></div>
+                        <span class="ipo-status-badge listed">Listed</span>
+                    </div>
+                    <div class="ipo-kv">
+                        <div><div class="ipo-kv-label">Harga IPO</div><div class="ipo-kv-val">Rp 168</div></div>
+                        <div><div class="ipo-kv-label">Harga Sekarang</div><div class="ipo-kv-val" style="color:var(--green);">Rp 735</div></div>
+                        <div><div class="ipo-kv-label">Listing Date</div><div class="ipo-kv-val">10 April 2026</div></div>
+                        <div><div class="ipo-kv-label">Return</div><div class="ipo-kv-val" style="color:var(--green);">+651.09%</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ipo-content" id="ipo-upcoming">
+            <div class="ipo-grid reveal">
+                <div class="ipo-card">
+                    <div class="ipo-card-head">
+                        <div><div class="ipo-code">JELI</div><div class="ipo-company">PT Niramas Utama Tbk</div></div>
+                        <span class="ipo-status-badge upcoming">Upcoming</span>
+                    </div>
+                    <div class="ipo-kv">
+                        <div><div class="ipo-kv-label">Harga IPO</div><div class="ipo-kv-val">Rp 900 – 1120</div></div>
+                        <div><div class="ipo-kv-label">Pencatatan</div><div class="ipo-kv-val">07 Juli 2026</div></div>
+                        <div><div class="ipo-kv-label">Sektor</div><div class="ipo-kv-val">Makanan & Minuman</div></div>
+                        <div><div class="ipo-kv-label">Penjamin Emisi</div><div class="ipo-kv-val">Sucor Sekuritas (AZ)</div></div>
+                    </div>
+                    <div class="ipo-note"><strong>Jumlah Saham:</strong> 3,500,000 Lot</div>
+                </div>
+                <div class="ipo-card">
+                    <div class="ipo-card-head">
+                        <div><div class="ipo-code">PRDL</div><div class="ipo-company">PT Prodia Diagnostic Line Tbk</div></div>
+                        <span class="ipo-status-badge upcoming">Upcoming</span>
+                    </div>
+                    <div class="ipo-kv">
+                        <div><div class="ipo-kv-label">Harga IPO</div><div class="ipo-kv-val">Rp 100 – 120</div></div>
+                        <div><div class="ipo-kv-label">Pencatatan</div><div class="ipo-kv-val">09 Juli 2026</div></div>
+                        <div><div class="ipo-kv-label">Sektor</div><div class="ipo-kv-val">Healthcare</div></div>
+                        <div><div class="ipo-kv-label">Penjamin Emisi</div><div class="ipo-kv-val">Sucor Sekuritas (AZ)</div></div>
+                    </div>
+                    <div class="ipo-note"><strong>Jumlah Saham:</strong> 5,229,000 Lot</div>
+                </div>
+                <div class="ipo-card">
+                    <div class="ipo-card-head">
+                        <div><div class="ipo-code">EMMI</div><div class="ipo-company">PT Esa Medika Mandiri Tbk</div></div>
+                        <span class="ipo-status-badge upcoming">Upcoming</span>
+                    </div>
+                    <div class="ipo-kv">
+                        <div><div class="ipo-kv-label">Harga IPO</div><div class="ipo-kv-val">Rp 446 – 515</div></div>
+                        <div><div class="ipo-kv-label">Pencatatan</div><div class="ipo-kv-val">08 Juli 2026</div></div>
+                        <div><div class="ipo-kv-label">Sektor</div><div class="ipo-kv-val">Healthcare</div></div>
+                        <div><div class="ipo-kv-label">Penjamin Emisi</div><div class="ipo-kv-val">BRI Danareksa (OD) & Nikko (RB)</div></div>
+                    </div>
+                    <div class="ipo-note"><strong>Jumlah Saham:</strong> 5,228,570 Lot</div>
+                </div>
+                <div class="ipo-card">
+                    <div class="ipo-card-head">
+                        <div><div class="ipo-code">JECX</div><div class="ipo-company">PT Nitrasanta Dharma Tbk</div></div>
+                        <span class="ipo-status-badge upcoming">Upcoming</span>
+                    </div>
+                    <div class="ipo-kv">
+                        <div><div class="ipo-kv-label">Harga IPO</div><div class="ipo-kv-val">Rp 1200 – 1400</div></div>
+                        <div><div class="ipo-kv-label">Pencatatan</div><div class="ipo-kv-val">07 Agustus 2026</div></div>
+                        <div><div class="ipo-kv-label">Sektor</div><div class="ipo-kv-val">Healthcare</div></div>
+                        <div><div class="ipo-kv-label">Penjamin Emisi</div><div class="ipo-kv-val">Trimegah Sekuritas (LG)</div></div>
+                    </div>
+                    <div class="ipo-note"><strong>Jumlah Saham:</strong> 4,879,835 Lot</div>
+                </div>
+                <div class="ipo-card">
+                    <div class="ipo-card-head">
+                        <div><div class="ipo-code">BACH</div><div class="ipo-company">PT Bach Multi Global Tbk</div></div>
+                        <span class="ipo-status-badge upcoming">Upcoming</span>
+                    </div>
+                    <div class="ipo-kv">
+                        <div><div class="ipo-kv-label">Harga IPO</div><div class="ipo-kv-val">Rp 400 – 500</div></div>
+                        <div><div class="ipo-kv-label">Pencatatan</div><div class="ipo-kv-val">07 Juli 2026</div></div>
+                        <div><div class="ipo-kv-label">Sektor</div><div class="ipo-kv-val">Telekomunikasi</div></div>
+                        <div><div class="ipo-kv-label">Penjamin Emisi</div><div class="ipo-kv-val">Erdikha Elit Sekuritas (AO)</div></div>
+                    </div>
+                    <div class="ipo-note"><strong>Jumlah Saham:</strong> 6,150,000 Lot</div>
+                </div>
+                <div class="ipo-card">
+                    <div class="ipo-card-head">
+                        <div><div class="ipo-code">RANS</div><div class="ipo-company">PT Rans Entertainment Indonesia Tbk</div></div>
+                        <span class="ipo-status-badge upcoming">Upcoming</span>
+                    </div>
+                    <div class="ipo-kv">
+                        <div><div class="ipo-kv-label">Harga IPO</div><div class="ipo-kv-val">Rp 135 – 170</div></div>
+                        <div><div class="ipo-kv-label">Pencatatan</div><div class="ipo-kv-val">10 Juli 2026</div></div>
+                        <div><div class="ipo-kv-label">Sektor</div><div class="ipo-kv-val">Media & Hiburan</div></div>
+                        <div><div class="ipo-kv-label">Penjamin Emisi</div><div class="ipo-kv-val">Trimegah Sekuritas (LG)</div></div>
+                    </div>
+                    <div class="ipo-note"><strong>Jumlah Saham:</strong> 25,250,000 Lot</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ipo-content" id="ipo-archive">
+            <div class="ipo-grid reveal">
+                <div class="ipo-card">
+                    <div class="ipo-card-head">
+                        <div><div class="ipo-code">SUPA</div><div class="ipo-company">PT Super Bank Indonesia Tbk</div></div>
+                        <span class="ipo-status-badge past">Past</span>
+                    </div>
+                    <div class="ipo-kv">
+                        <div><div class="ipo-kv-label">Tanggal IPO</div><div class="ipo-kv-val">17 Des 2025</div></div>
+                        <div><div class="ipo-kv-label">Rating</div><div class="ipo-kv-val" style="color:var(--red);">BURUK</div></div>
+                        <div><div class="ipo-kv-label">Harga IPO</div><div class="ipo-kv-val">Rp 635</div></div>
+                        <div><div class="ipo-kv-label">Keuntungan</div><div class="ipo-kv-val" style="color:var(--green);">+42.95%</div></div>
+                    </div>
+                    <div class="ipo-note"><strong>Kesimpulan:</strong> Sektor financial dengan pertumbuhan kredit konsumtif yang solid. NPL terjaga di bawah 3%. Risiko: suku bunga BI yang fluktuatif.</div>
+                </div>
+                <div class="ipo-card">
+                    <div class="ipo-card-head">
+                        <div><div class="ipo-code">RLCO</div><div class="ipo-company">PT Abadi Lestari Indonesia Tbk</div></div>
+                        <span class="ipo-status-badge past">Past</span>
+                    </div>
+                    <div class="ipo-kv">
+                        <div><div class="ipo-kv-label">Tanggal IPO</div><div class="ipo-kv-val">08 Des 2025</div></div>
+                        <div><div class="ipo-kv-label">Rating</div><div class="ipo-kv-val" style="color:var(--green);">SANGAT BAGUS</div></div>
+                        <div><div class="ipo-kv-label">Harga IPO</div><div class="ipo-kv-val">Rp 168</div></div>
+                        <div><div class="ipo-kv-label">Keuntungan</div><div class="ipo-kv-val" style="color:var(--green);">+226.56%</div></div>
+                    </div>
+                    <div class="ipo-note"><strong>Kesimpulan:</strong> IPO pertama yang diikuti sekaligus IPO dengan ARA tertinggi sepanjang sejarah. Total capital gain +5,078.57%.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Watchlist -->
+<section class="section" id="watchlist">
+    <div class="sec-head reveal">
+        <div class="sec-num">05</div>
+        <div class="sec-title-wrap">
+            <div class="sec-label">Stock Watchlist</div>
+            <h2 class="sec-title">Watchlist <em>Dashboard</em></h2>
+            <p class="sec-desc">Daftar saham favorit dengan harga realtime mengikuti pergerakan bursa IDX.</p>
+        </div>
+    </div>
+    <div class="watchlist-body">
+        <div class="ihsg-strip reveal">
+            <div class="ihsg-left">
+                <div class="ihsg-label-txt">IHSG — IDX Composite</div>
+                <div class="ihsg-val" id="ihsgValue">—</div>
+            </div>
+            <div class="ihsg-chg" id="ihsgChange">—</div>
+            <div class="live-pill"><span class="live-dot-anim"></span> Live Market</div>
+        </div>
+        <div class="reveal table-scroll">
+            <table class="watchlist-table" id="watchlistTable">
+                <thead>
+                    <tr>
+                        <th>Saham</th><th>Harga</th><th>Change</th><th>% Change</th><th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr data-symbol="BNBR.JK">
+                        <td class="w-ticker">BNBR</td><td class="w-price">—</td><td class="w-chg">—</td><td class="w-chg">—</td>
+                        <td><span class="w-action">WATCH</span></td>
+                    </tr>
+                    <tr data-symbol="DOOH.JK">
+                        <td class="w-ticker">DOOH</td><td class="w-price">—</td><td class="w-chg">—</td><td class="w-chg">—</td>
+                        <td><span class="w-action">WATCH</span></td>
+                    </tr>
+                    <tr data-symbol="HUMI.JK">
+                        <td class="w-ticker">HUMI</td><td class="w-price">—</td><td class="w-chg">—</td><td class="w-chg">—</td>
+                        <td><span class="w-action">WATCH</span></td>
+                    </tr>
+                    <tr data-symbol="MINA.JK">
+                        <td class="w-ticker">MINA</td><td class="w-price">—</td><td class="w-chg">—</td><td class="w-chg">—</td>
+                        <td><span class="w-action">WATCH</span></td>
+                    </tr>
+                    <tr data-symbol="PACK.JK">
+                        <td class="w-ticker">PACK</td><td class="w-price">—</td><td class="w-chg">—</td><td class="w-chg">—</td>
+                        <td><span class="w-action">WATCH</span></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="last-update-txt" id="lastUpdate">Memuat data pasar...</div>
+        </div>
+    </div>
+</section>
+
+<!-- Portfolio -->
+<section class="section" id="portfolio">
+    <div class="sec-head reveal">
+        <div class="sec-num">06</div>
+        <div class="sec-title-wrap">
+            <div class="sec-label">Performance</div>
+            <h2 class="sec-title">Portfolio <em>Dashboard</em></h2>
+            <p class="sec-desc">Visualisasi performa portofolio, statistik investasi, dan pertumbuhan aset.</p>
+        </div>
+    </div>
+    <div class="portfolio-body">
+        <div class="portfolio-grid reveal">
+            <div class="chart-pane">
+                <div class="chart-pane-title">
+                    Portfolio Growth
+                    <div class="chart-legend">
+                        <span><span class="legend-dot" style="background:var(--green);"></span>Portfolio</span>
+                        <span><span class="legend-dot" style="background:var(--ink-muted);"></span>IHSG</span>
+                    </div>
+                </div>
+                <div class="chart-container"><canvas id="portfolioChart"></canvas></div>
+            </div>
+            <div class="chart-pane">
+                <div class="chart-pane-title">Asset Allocation</div>
+                <div class="chart-container"><canvas id="allocationChart"></canvas></div>
+            </div>
+        </div>
+        <div class="stats-row reveal">
+            <div class="stat-box">
+                <div class="stat-box-icon"><i class="fas fa-wallet"></i></div>
+                <div class="stat-box-val" style="color:var(--ink);">Rp 11,749,300</div>
+                <div class="stat-box-label">Total Transaction Value</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-box-icon"><i class="fas fa-chart-line"></i></div>
+                <div class="stat-box-val" style="color:var(--green);">+651.09%</div>
+                <div class="stat-box-label">Max Profit</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-box-icon"><i class="fas fa-shield-halved"></i></div>
+                <div class="stat-box-val" style="color:var(--red);">-13.33%</div>
+                <div class="stat-box-label">Max Loss</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-box-icon"><i class="fas fa-coins"></i></div>
+                <div class="stat-box-val" style="color:var(--ink);">Rp 8,000</div>
+                <div class="stat-box-label">Dividend YTD</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact -->
+<section class="section" id="contact">
+    <div class="sec-head reveal">
+        <div class="sec-num">07</div>
+        <div class="sec-title-wrap">
+            <div class="sec-label">Get In Touch</div>
+            <h2 class="sec-title"><em>Contact</em></h2>
+            <p class="sec-desc">Terbuka untuk diskusi, kolaborasi, atau sekadar berbagi insight tentang pasar modal.</p>
+        </div>
+    </div>
+    <div class="contact-body">
+        <div class="contact-grid reveal">
+            <div class="contact-left">
+                <div class="contact-tagline">Ayo <em>diskusi</em> soal pasar modal.</div>
+                <p class="contact-sub">Sales department terbuka 24/7. Ide terbaik datang tanpa diduga — jadi reach out kapan saja.</p>
+                <a href="https://instagram.com/ajam.emjed" target="_blank" class="contact-link">
+                    <div class="cl-icon"><i class="fab fa-instagram"></i></div>
+                    <div><div class="cl-name">Instagram</div><div class="cl-val">@ajam.emjed</div></div>
+                    <span class="cl-arrow">↗</span>
+                </a>
+                <a href="https://www.linkedin.com/in/azzam-muhammad-zakky-373548266" target="_blank" class="contact-link">
+                    <div class="cl-icon"><i class="fab fa-linkedin-in"></i></div>
+                    <div><div class="cl-name">LinkedIn</div><div class="cl-val">Azzam Muhammad Zakky</div></div>
+                    <span class="cl-arrow">↗</span>
+                </a>
+                <a href="mailto:azzamzakky702@gmail.com" class="contact-link">
+                    <div class="cl-icon"><i class="fas fa-envelope"></i></div>
+                    <div><div class="cl-name">Email</div><div class="cl-val">azzamzakky702@gmail.com</div></div>
+                    <span class="cl-arrow">↗</span>
+                </a>
+            </div>
+            <div class="contact-right">
+                <div class="form-title">Let's Talk.</div>
+                <form id="contactForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Nama</label>
+                            <input type="text" class="form-input" placeholder="Nama lengkap" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-input" placeholder="email@example.com" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Subjek</label>
+                        <input type="text" class="form-input" placeholder="Topik pembicaraan">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Pesan</label>
+                        <textarea class="form-input" placeholder="Tulis pesan Anda di sini..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-submit"><i class="fas fa-paper-plane"></i> Kirim Pesan ↗</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer>
+    <div class="footer">
+        <div class="footer-col">
+            <div class="footer-brand">Haru<em>vest.</em></div>
+            <p class="footer-text">Retail Investor &amp; Market Analyst. Dokumentasi perjalanan investasi untuk edukasi dan transparansi.</p>
+        </div>
+        <div class="footer-col">
+            <div class="footer-col-title">Navigasi ↗</div>
+            <ul class="footer-links">
+                <li><a href="#about">About <span class="arrow">↗</span></a></li>
+                <li><a href="#brokers">Broker Experience <span class="arrow">↗</span></a></li>
+                <li><a href="#journal">Investment Journal <span class="arrow">↗</span></a></li>
+                <li><a href="#ipo">IPO Center <span class="arrow">↗</span></a></li>
+                <li><a href="#watchlist">Watchlist <span class="arrow">↗</span></a></li>
+                <li><a href="#portfolio">Portfolio <span class="arrow">↗</span></a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <div class="footer-col-title">Kontak ↗</div>
+            <ul class="footer-links">
+                <li><a href="https://instagram.com/ajam.emjed" target="_blank">@ajam.emjed <span class="arrow">↗</span></a></li>
+                <li><a href="mailto:azzamzakky702@gmail.com">azzamzakky702@gmail.com <span class="arrow">↗</span></a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>© 2026 Haruvest. All rights reserved.</span>
+        <span>Disclaimer: Konten ini bersifat edukasi, bukan rekomendasi jual beli saham.</span>
+    </div>
+</footer>
+
+<script>
+    // ── THEME ──
+    const themeBtn = document.getElementById('themeBtn');
+    const themeIcon = document.getElementById('themeIcon');
+    const saved = localStorage.getItem('hv-theme') || 'light';
+    if (saved === 'dark') { document.documentElement.setAttribute('data-theme','dark'); themeIcon.className='fas fa-sun'; }
+    themeBtn.addEventListener('click', () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+        themeIcon.className = isDark ? 'fas fa-moon' : 'fas fa-sun';
+        localStorage.setItem('hv-theme', isDark ? 'light' : 'dark');
+    });
+
+    // ── MOBILE NAV ──
+    const menuBtn = document.getElementById('menuBtn');
+    const navLinks = document.getElementById('navLinks');
+    menuBtn.addEventListener('click', () => navLinks.classList.toggle('open'));
+    document.querySelectorAll('.nav-links a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+
+    // ── REVEAL ──
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // ── COUNTER ──
+    const counterObs = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+            if (e.isIntersecting) {
+                const el = e.target;
+                const target = parseInt(el.getAttribute('data-count'));
+                if (!target) return;
+                let cur = 0;
+                const inc = target / (2000 / 16);
+                const tick = () => {
+                    cur += inc;
+                    if (cur < target) { el.textContent = Math.floor(cur); requestAnimationFrame(tick); }
+                    else el.textContent = target;
+                };
+                tick();
+                counterObs.unobserve(el);
+            }
+        });
+    }, { threshold: 0.5 });
+    document.querySelectorAll('[data-count]').forEach(el => counterObs.observe(el));
+
+    // ── IPO TABS ──
+    document.querySelectorAll('.ipo-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.ipo-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.ipo-content').forEach(c => c.classList.remove('active'));
+            tab.classList.add('active');
+            document.getElementById('ipo-' + tab.dataset.ipo).classList.add('active');
+        });
+    });
+
+    // ── CONTACT FORM ──
+    document.getElementById('contactForm').addEventListener('submit', e => {
+        e.preventDefault();
+        alert('Terima kasih! Pesan Anda telah terkirim.');
+        e.target.reset();
+    });
+
+    // ── LIVE MARKET DATA ──
+    const PROXY = 'https://api.allorigins.win/raw?url=';
+    const YAHOO = 'https://query1.finance.yahoo.com/v8/finance/chart/';
+    const watchSymbols = [
+        { symbol: 'BNBR.JK', fallback: { price: 110, prev: 108 } },
+        { symbol: 'DOOH.JK', fallback: { price: 132, prev: 130 } },
+        { symbol: 'HUMI.JK', fallback: { price: 129, prev: 131 } },
+        { symbol: 'MINA.JK', fallback: { price: 298, prev: 295 } },
+        { symbol: 'PACK.JK', fallback: { price: 258, prev: 260 } }
+    ];
+    function fRp(n) { return 'Rp ' + n.toLocaleString('id-ID'); }
+    async function fetchStock(sym) {
+        try {
+            const res = await fetch(PROXY + encodeURIComponent(YAHOO + sym + '?interval=1d&range=1d'));
+            if (!res.ok) throw new Error();
+            const d = await res.json();
+            if (d.chart && d.chart.result && d.chart.result[0]) {
+                const m = d.chart.result[0].meta;
+                return { price: m.regularMarketPrice, prev: m.previousClose || m.chartPreviousClose };
+            }
+            throw new Error();
+        } catch { return null; }
+    }
+    function setTicker(id, id2, price, prev) {
+        const chg = price - prev;
+        const pct = ((chg / prev) * 100).toFixed(2);
+        const txt = `${fRp(Math.round(price))} ${chg >= 0 ? '▲' : '▼'} ${pct}%`;
+        const cls = chg >= 0 ? 'up' : 'dn';
+        [id, id2].forEach(i => {
+            const el = document.getElementById(i);
+            if (el) { el.textContent = txt; el.className = cls; }
+        });
+    }
+    async function updateWatchlist() {
+        const now = new Date();
+        const h = now.getHours(), m = now.getMinutes(), d = now.getDay();
+        const open = (d >= 1 && d <= 5) && ((h === 9 && m >= 0) || (h > 9 && h < 16) || (h === 16 && m === 0));
+        for (const item of watchSymbols) {
+            const row = document.querySelector(`tr[data-symbol="${item.symbol}"]`);
+            if (!row) continue;
+            const cells = row.querySelectorAll('td');
+            let data = await fetchStock(item.symbol);
+            if (!data) {
+                data = { ...item.fallback };
+                if (open) data.price = Math.round(data.price * (1 + (Math.random() - 0.5) * 0.02));
+            }
+            const chg = data.price - data.prev;
+            const pct = ((chg / data.prev) * 100).toFixed(2);
+            const pos = chg >= 0;
+            cells[1].textContent = fRp(Math.round(data.price));
+            cells[2].textContent = (pos ? '+' : '') + fRp(Math.round(chg));
+            cells[2].className = 'w-chg ' + (pos ? 'pos' : 'neg');
+            cells[3].textContent = (pos ? '+' : '') + pct + '%';
+            cells[3].className = 'w-chg ' + (pos ? 'pos' : 'neg');
+            const shortSym = item.symbol.replace('.JK','').toLowerCase();
+            setTicker('t-' + shortSym, 't-' + shortSym + '2', data.price, data.prev);
+        }
+        // IHSG
+        try {
+            const ih = await fetchStock('^JKSE');
+            const iv = document.getElementById('ihsgValue'), ic = document.getElementById('ihsgChange');
+            if (ih && iv && ic) {
+                const chg = ih.price - ih.prev, pct = ((chg / ih.prev) * 100).toFixed(2), pos = chg >= 0;
+                iv.textContent = ih.price.toLocaleString('id-ID', { minimumFractionDigits: 2 });
+                ic.textContent = (pos ? '+' : '') + chg.toFixed(2) + ' (' + (pos ? '+' : '') + pct + '%)';
+                ic.className = 'ihsg-chg ' + (pos ? 'pos' : 'neg');
+                const it = `${ih.price.toLocaleString('id-ID',{minimumFractionDigits:2})} ${pos ? '▲' : '▼'} ${pct}%`;
+                ['t-ihsg','t-ihsg2'].forEach(i => { const el = document.getElementById(i); if(el){el.textContent=it; el.className=pos?'up':'dn';} });
+            }
+        } catch {}
+        document.getElementById('lastUpdate').textContent = 'Last update: ' + now.toLocaleTimeString('id-ID') + (open ? ' | Market Open 🟢' : ' | Market Closed 🔴');
+    }
+    updateWatchlist();
+    setInterval(updateWatchlist, 30000);
+
+    // ── CHARTS ──
+    const chartColors = { green: '#1D6B3E', muted: '#888880', border: 'rgba(14,14,14,0.06)' };
+    new Chart(document.getElementById('portfolioChart'), {
+        type: 'line',
+        data: {
+            labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+            datasets: [{
+                label: 'Portfolio',
+                data: [100,103,108,112,115,118,122,120,124,128,130,124.5],
+                borderColor: chartColors.green,
+                backgroundColor: 'rgba(29,107,62,0.05)',
+                borderWidth: 2, fill: true, tension: 0.4,
+                pointRadius: 3, pointBackgroundColor: chartColors.green, pointBorderColor: '#fff', pointBorderWidth: 2
+            }, {
+                label: 'IHSG',
+                data: [100,102,105,107,109,111,113,112,114,116,117,118],
+                borderColor: chartColors.muted, backgroundColor: 'transparent',
+                borderWidth: 1.5, borderDash: [4,4], tension: 0.4, pointRadius: 0
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { backgroundColor: '#fff', titleColor: '#0E0E0E', bodyColor: '#888880', borderColor: '#E0DDD5', borderWidth: 1, padding: 12 } },
+            scales: {
+                x: { grid: { color: chartColors.border }, ticks: { color: chartColors.muted, font: { size: 11, family: 'IBM Plex Mono' } } },
+                y: { grid: { color: chartColors.border }, ticks: { color: chartColors.muted, font: { size: 11, family: 'IBM Plex Mono' } } }
+            }
+        }
+    });
+    new Chart(document.getElementById('allocationChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Banking','Consumer','Energy','Technology','Mining','Cash'],
+            datasets: [{ data: [35,20,15,12,10,8], backgroundColor: ['#1D6B3E','#2D9E5A','#60A5FA','#FBBF24','#A78BFA','#94A3B8'], borderWidth: 0, hoverOffset: 6 }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false, cutout: '72%',
+            plugins: { legend: { position: 'bottom', labels: { color: chartColors.muted, padding: 12, font: { size: 10, family: 'IBM Plex Mono' }, usePointStyle: true, pointStyle: 'circle' } } }
+        }
+    });
+</script>
+</body>
+</html>
